@@ -1,0 +1,23 @@
+# sha256 of each LF-normalized header in abi/. Verified in CI by
+# check_abi_freeze.py; regenerate with --update ONLY alongside a
+# deliberate, append-only ABI change. The file exists so no change
+# to the one contract installed modules read can be an accident.
+#
+# WHAT IT DOES NOT COVER. pf_module.h #includes src/core_color.h,
+# src/core_math.h and src/core_noise.h, and those are not hashed here.
+# A module compiles them into itself, so their BEHAVIOUR is part of the
+# contract even though their bytes are outside abi/ - on 2026-09-10 three
+# of them changed what patterns draw and this check passed, correctly and
+# uselessly. firmware/toolchain/check_math.py is the guard for that half:
+# it pins what those headers compute rather than what they contain, which
+# is the right test for a file whose comments are allowed to change.
+#
+# pf_libm.h is pinned here although it lays out nothing: it is compiled
+# into every module, behind floorf, fmodf and five more, on the promise
+# that it computes what libm computes. The hash makes an edit to it a
+# deliberate one; firmware/toolchain/check_libm.py is what holds the
+# promise, and has to pass before the hash is refreshed.
+71f6b5f6c1399251b7f5e3a259772534c2be5fd8df17420c35b46b220d537664  pf_abi.h
+0b225800b1211e52128c4de426be595d883384f4a39263a2562ce85773506d9b  pf_libm.h
+bfba1dcbd63f0ac8b311a10c5142d775a695ce0bdb12827d3593576902f7d000  pf_module.h
+3889111fff9b234ffc5781f33874fa86ece0367e05167807608ccd88b2883216  pf_params.h

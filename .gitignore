@@ -1,0 +1,27 @@
+# Build artifacts and local-only files — never publish these.
+.pio/
+pio_src/
+build/
+dist/
+out/
+*.o
+*.a
+*.elf
+*.map
+*.bak
+*~
+
+# Local secrets: Wi-Fi credentials baked into an image. Never commit.
+patternflow_secrets.h
+patternflow_secrets.h.shelf-aside
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.pyc

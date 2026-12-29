@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<script src="/pf-console.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patternflow - Demo</title>
+<style>
+:root{--cream:#0C0B09;--ink:#EDE7DB;--muted:#8A8272;--faint:#5A5546;
+--rule:#242118;--rule-soft:#1B1914;--led:#FF5C2E;--ok:#57B87F;--warn:#D9A03F;
+--panel:#131110;--lift:#1B1914;--cool:#4EA8DE;
+--sans:'Inter',ui-sans-serif,system-ui,sans-serif;
+--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);
+line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;align-items:center;gap:12px;padding-bottom:12px;
+border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.dot{width:7px;height:7px;background:var(--led);border-radius:1px}
+h1{font-size:15px;font-weight:600;margin:0}
+.sub{font-family:var(--mono);font-size:11px;color:var(--faint);flex:1;min-width:120px}
+h2{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+color:var(--muted);margin:0 0 10px}
+.h2row{display:flex;align-items:baseline;gap:10px}
+.h2row h2{flex:1}
+section{margin-top:26px}
+.segs{display:flex;flex-wrap:wrap}
+.seg{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;
+border:1px solid var(--rule);background:var(--panel);color:var(--muted);font:inherit;
+font-size:12px;cursor:pointer;margin-right:-1px;position:relative;white-space:nowrap}
+.seg:first-child{border-radius:2px 0 0 2px}.seg:last-child{border-radius:0 2px 2px 0;margin-right:0}
+.seg:hover{color:var(--ink)}
+.seg.on{border-color:var(--led);color:var(--ink);background:var(--lift);z-index:1}
+.seg.port.on{border-color:var(--led)}
+.seg.land.on{border-color:var(--cool)}
+.switch{display:inline-flex;align-items:center;gap:10px;background:none;border:none;padding:0;
+cursor:pointer;font:inherit;font-size:13px;color:var(--muted)}
+.switch i{width:34px;height:20px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);
+position:relative;display:inline-block;flex:none}
+.switch i::after{content:"";position:absolute;top:2px;left:3px;width:14px;height:14px;border-radius:50%;
+background:var(--muted)}
+.switch.on{color:var(--ink)}
+.switch.on i{border-color:var(--led);background:var(--led)}
+.switch.on i::after{left:17px;background:var(--cream)}
+.switch.big i{width:38px;height:22px}.switch.big i::after{top:3px}.switch.big.on i::after{left:19px}
+.note{font-size:12px;color:var(--faint);margin:8px 0 0;line-height:1.5}
+#msg{font-family:var(--mono);font-size:11px;color:var(--faint);min-height:16px;margin-top:10px}
+#msg.pf-ok{color:var(--ok)}#msg.pf-err{color:var(--led)}
+html.pf-offline #st,html.pf-offline dl{opacity:.45}
+dl{margin:14px 0 0;border-top:1px solid var(--rule-soft)}
+.drow{display:flex;align-items:baseline;gap:12px;padding:7px 2px;border-bottom:1px solid var(--rule-soft)}
+dt{flex:1;font-size:13px;color:var(--muted);margin:0}
+dd{margin:0;font-family:var(--mono);font-size:12px;text-align:right}
+.ok{color:var(--ok)}
+.modeon{color:var(--led)}
+.link{background:none;border:none;padding:0;font:inherit;font-family:var(--mono);font-size:11px;
+color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.link:hover{color:var(--ink)}
+.plist{border-top:1px solid var(--rule-soft)}
+.prow{display:flex;align-items:center;gap:10px;min-height:42px;padding:5px 2px;
+border-bottom:1px solid var(--rule-soft)}
+.pidx{flex:0 0 22px;font-family:var(--mono);font-size:11px;color:var(--faint);text-align:right}
+.pname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;
+color:var(--muted)}
+.prow.cur .pname{color:var(--ink)}
+.prow.cur .pidx{color:var(--led)}
+.pkind{flex:none;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--faint)}
+.pbtns{flex:none;display:flex}
+.pb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--rule);
+background:var(--panel);color:var(--muted);font:inherit;font-size:12px;cursor:pointer;
+margin-right:-1px;position:relative;white-space:nowrap}
+.pb:first-child{border-radius:2px 0 0 2px}.pb:last-child{border-radius:0 2px 2px 0;margin-right:0}
+.pb:hover{color:var(--ink)}
+.pb svg{flex:none}
+.pb.port.on{border-color:var(--led);color:var(--ink);background:var(--lift);z-index:1}
+.pb.land.on{border-color:var(--cool);color:var(--ink);background:var(--lift);z-index:1}
+.empty{font-size:13px;color:var(--faint);padding:14px 2px}
+.gest{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:baseline;margin:0}
+.gest dt{font-family:var(--mono);font-size:12px;color:var(--ink);white-space:nowrap}
+.gest dd{margin:0;font-size:12px;color:var(--muted);text-align:left}
+.keys{display:inline-flex;gap:3px;vertical-align:middle}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;
+padding:0 4px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);
+font-family:var(--mono);font-size:10px;color:var(--ink)}
+footer{margin-top:32px;padding-top:12px;border-top:1px solid var(--rule);
+font-family:var(--mono);font-size:11px;color:var(--faint)}
+a{color:var(--muted)}
+[hidden]{display:none!important}
+html[data-theme=light]{--cream:#F4EFE6;--cream2:#FFFCFA;--bg:#F4EFE6;--panel:#FFFCFA;--lift:#EFE8DC;--ink:#1A1814;--muted:#6B6558;--faint:#9A9486;--ghost:#E0D9CC;--rule:#D9D1C2;--rule-soft:#E8E2D6;--led:#FF5C2E;--ok:#2F8A55;--warn:#B88120;--card:#FFFCFA;--fg:#1A1814;--cool:#2B7BB0}
+@media(max-width:560px){
+  .wrap{padding:16px 16px 48px}
+  .prow{flex-wrap:wrap;gap:4px 10px;padding:8px 2px}
+  .pname{flex:1 1 60%}
+  .pbtns{flex:1 1 100%;margin-left:32px}
+  .pb{flex:1;justify-content:center;height:38px}
+  .seg{flex:1 1 auto;height:40px;padding:0 8px}
+  .gest{grid-template-columns:1fr;gap:2px}
+  .gest dd{margin-bottom:8px}
+}
+</style></head><body><div class="wrap">
+<header><span class="dot"></span><h1>Demo</h1><span class="sub" id="st">-</span>
+  <button type="button" class="switch big" id="f-on" aria-pressed="false"><span>Demo carousel</span><i></i></button></header>
+
+<section>
+  <h2>Mode</h2>
+  <div class="segs" id="modes">
+    <button type="button" class="seg" data-m="all">All patterns</button>
+    <button type="button" class="seg port" data-m="portrait"><svg width="9" height="13" viewBox="0 0 9 13" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1" width="7" height="11" rx="1"/></svg>Portrait</button>
+    <button type="button" class="seg land" data-m="landscape"><svg width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1" width="11" height="7" rx="1"/></svg>Landscape</button>
+  </div>
+  <dl>
+    <div class="drow"><dt>Carousel</dt><dd id="d-mode">-</dd></div>
+    <div class="drow"><dt>Seconds each</dt><dd><input type="number" id="d-dwell" min="10" max="9999" step="1" value="60" inputmode="numeric" autocomplete="off" aria-label="Seconds each pattern"></dd></div>
+    <div class="drow"><dt>Playing</dt><dd id="d-cur">-</dd></div>
+    <div class="drow"><dt>Next switch</dt><dd id="d-left">-</dd></div>
+    <div class="drow"><dt>Marked</dt><dd id="d-marks">-</dd></div>
+  </dl>
+  <div id="msg" aria-live="polite"></div>
+  <p class="note">The carousel plays one pattern for the number of seconds you set above (10&ndash;9999, default 60), then moves to the next, and wraps round forever. <b>All patterns</b> plays every visible pattern. <b>Portrait</b> and <b>Landscape</b> play only the patterns you have marked for that orientation below &mdash; a pattern with no mark is never played in them. Demo state lives in RAM: a reboot turns it off and leaves the panel on its usual pattern. Your marks and the seconds value are kept.</p>
+</section>
+
+<section>
+  <div class="h2row">
+    <h2>Orientation marks</h2>
+    <button type="button" class="link" id="reload">Reload list</button>
+    <button type="button" class="link" id="clear">Clear all marks</button>
+  </div>
+  <div class="plist" id="plist"><div class="empty">Loading patterns&hellip;</div></div>
+  <p class="note">Mark each pattern by hand: the panel cannot tell how a pattern is drawn. The marks are only read by this carousel &mdash; the knob, SELECT and OSC go on treating every pattern alike. A mark is stored on the panel and is deleted with its pattern when you remove a pattern on the Patterns page.</p>
+</section>
+
+<section>
+  <h2>On the panel</h2>
+  <dl class="gest">
+    <dt><span class="keys"><span class="key">K1</span><span class="key">K2</span><span class="key">K3</span><span class="key">K4</span></span></dt>
+    <dd>Tap in this order: enter Portrait mode, or leave it if it is the mode running.</dd>
+    <dt><span class="keys"><span class="key">K4</span><span class="key">K3</span><span class="key">K2</span><span class="key">K1</span></span></dt>
+    <dd>Tap in this order: enter Landscape mode, or leave it if it is the mode running.</dd>
+  </dl>
+  <p class="note">Each tap is a short press under a second, and each tap must be let go before the next; the gap between taps may be up to a second and a half. Tapping the other sequence while a mode is running switches straight to that mode. Entering a mode while the current pattern is not marked for it switches to the first matching pattern at once; a mode with nothing marked is refused and the panel stays where it is. Leaving a mode, or being refused one, leaves the current pattern playing.</p>
+  <p class="note">The NETWORK screen lists <b>DEMO</b> as a row: turning it on starts the all-patterns carousel, turning it off stops whichever mode is running. Taps reach the running pattern as ordinary short presses before the carousel sees them.</p>
+</section>
+
+<section>
+  <div class="h2row">
+    <h2>Carousel timing</h2>
+  </div>
+  <p class="note" style="margin-top:0">The <b>Seconds each</b> box above sets how long every pattern stays on the panel before the carousel moves on (10&ndash;9999, default 60). It is stored on the device and kept across reboots, together with your marks.</p>
+</section>
+
+<footer>/demo &middot; marks + dwell in NVS <span style="font-family:var(--mono)">pf_demo</span> &middot; API: <span style="font-family:var(--mono)">GET /api/demo</span>, <span style="font-family:var(--mono)">POST /api/demo/mark</span>, <span style="font-family:var(--mono)">POST /api/demo/mode</span>, <span style="font-family:var(--mono)">POST /api/demo/dwell</span>, <span style="font-family:var(--mono)">POST /api/demo/clear</span></footer>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+function all(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
+
+// ── state ─────────────────────────────────────────────────────────────
+var P=null;      // last /api/patterns answer: {patterns:[{index,name,module}]}
+var D=null;      // last /api/demo answer: {mode, on, secondsLeft, current, currentIndex, marks:{}}
+var listSig=null;
+
+var ICON_P='<svg width="9" height="13" viewBox="0 0 9 13" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1" width="7" height="11" rx="1"/></svg>';
+var ICON_L='<svg width="13" height="9" viewBox="0 0 13 9" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1" width="11" height="7" rx="1"/></svg>';
+
+// Same folding as presetSlugFromName() in core_demo.h: lower case, spaces
+// and dashes become underscores, everything else not [a-z0-9_] is dropped.
+function slugOf(n){
+  var s='';n=String(n||'').toLowerCase();
+  for(var i=0;i<n.length;i++){
+    var c=n.charAt(i);
+    if(c===' '||c==='-')c='_';
+    if((c>='a'&&c<='z')||(c>='0'&&c<='9')||c==='_')s+=c;
+  }
+  return s;
+}
+function keyOf(p){
+  if(p.module!==null&&p.module!==undefined)return 'm:'+p.module;
+  return 'p:'+slugOf(p.name);
+}
+function orientOf(key){
+  if(!D||!D.marks||!Object.prototype.hasOwnProperty.call(D.marks,key))return 'none';
+  return D.marks[key];
+}
+function say(t,kind){PF.say(t,kind,$('msg'))}
+
+// ── sending ───────────────────────────────────────────────────────────
+function post(url,params,okMsg){
+  var body=new URLSearchParams();
+  for(var k in params)body.set(k,params[k]);
+  return fetch(url,{method:'POST',body:body}).then(function(r){return r.json()}).then(function(d){
+    if(d&&d.mode!==undefined)fill(d);
+    if(d&&d.ok){if(okMsg)say(okMsg,'ok')}else say((d&&d.error)||'failed','err');
+    return d;
+  }).catch(function(){say('send failed','err')});
+}
+
+// ── rendering ─────────────────────────────────────────────────────────
+function renderList(){
+  var box=$('plist');
+  var pats=(P&&P.patterns)?P.patterns:[];
+  var sig=JSON.stringify([pats.length?pats.map(function(p){return [p.index,p.name,p.module]}):null,
+    D?D.marks:null,D?D.currentIndex:-1]);
+  if(sig===listSig)return;
+  listSig=sig;
+  while(box.firstChild)box.removeChild(box.firstChild);
+  if(!pats.length){
+    var e=document.createElement('div');e.className='empty';
+    e.textContent=P?'No patterns on this panel.':'Pattern list not loaded yet.';
+    box.appendChild(e);
+    return;
+  }
+  pats.forEach(function(p){
+    var key=keyOf(p),o=orientOf(key);
+    var row=document.createElement('div');
+    row.className='prow'+(D&&D.currentIndex===p.index?' cur':'');
+    row.setAttribute('data-key',key);
+
+    var idx=document.createElement('span');idx.className='pidx';idx.textContent=String(p.index+1);
+    var name=document.createElement('span');name.className='pname';name.textContent=p.name||'?';
+    var kind=document.createElement('span');kind.className='pkind';
+    kind.textContent=(p.module!==null&&p.module!==undefined)?'MODULE':'PRESET';
+
+    var btns=document.createElement('div');btns.className='pbtns';
+    [['portrait','Portrait',ICON_P,'port'],['landscape','Landscape',ICON_L,'land']].forEach(function(d){
+      var b=document.createElement('button');
+      b.type='button';b.className='pb '+d[3]+(o===d[0]?' on':'');
+      b.setAttribute('data-o',d[0]);
+      b.setAttribute('aria-pressed',o===d[0]?'true':'false');
+      b.innerHTML=d[2];
+      var s=document.createElement('span');s.textContent=d[1];b.appendChild(s);
+      btns.appendChild(b);
+    });
+
+    row.appendChild(idx);row.appendChild(name);row.appendChild(kind);row.appendChild(btns);
+    box.appendChild(row);
+  });
+}
+
+function reflectModes(){
+  var m=D?D.mode:'off',on=!!(D&&D.on);
+  $('f-on').classList.toggle('on',on);
+  $('f-on').setAttribute('aria-pressed',on?'true':'false');
+  all('#modes .seg').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-m')===m)});
+}
+
+function fill(d){
+  D=d;
+  var m=d.mode||'off';
+  var label=m==='all'?'all patterns':m;
+  $('st').textContent=m==='off'?'off':('on \u00b7 '+label);
+  reflectModes();
+  var dm=$('d-mode');
+  dm.textContent=m==='off'?'off':label;
+  dm.className=m==='off'?'':'modeon';
+  // The dwell input follows the device unless the user is typing in it.
+  var inp=$('d-dwell');
+  if(document.activeElement!==inp&&d.dwellSeconds!==undefined)inp.value=d.dwellSeconds;
+  $('d-cur').textContent=d.current?(d.current+' ('+(d.currentIndex+1)+')'):'-';
+  $('d-left').textContent=(m==='off'||d.secondsLeft===undefined)?'-':(d.secondsLeft+' s');
+  var c=(d.counts&&d.counts.portrait)||0,l=(d.counts&&d.counts.landscape)||0;
+  $('d-marks').textContent=c+' portrait \u00b7 '+l+' landscape';
+  renderList();
+}
+
+// ── wiring ────────────────────────────────────────────────────────────
+$('f-on').onclick=function(){
+  var on=!!(D&&D.on);
+  PF.busy($('f-on'),post('/api/demo/mode',{mode:on?'off':'all'},on?'demo off':'demo on'));
+};
+$('modes').addEventListener('click',function(e){
+  var b=e.target.closest('[data-m]');if(!b)return;
+  var m=b.getAttribute('data-m');
+  var t=(D&&D.mode===m)?'off':m;
+  PF.busy(b,post('/api/demo/mode',{mode:t},t==='off'?'demo off':('mode: '+m)));
+});
+function saveDwell(){
+  var inp=$('d-dwell');
+  var v=parseInt(inp.value,10);
+  if(isNaN(v)||v<10||v>9999){
+    inp.value=(D&&D.dwellSeconds!==undefined)?D.dwellSeconds:60;
+    say('seconds each must be 10-9999','err');
+    return;
+  }
+  if(D&&D.dwellSeconds===v)return;   // unchanged: nothing to send
+  PF.busy(inp,post('/api/demo/dwell',{seconds:v},v+' s each'));
+}
+$('d-dwell').addEventListener('change',saveDwell);
+$('d-dwell').addEventListener('keydown',function(e){if(e.key==='Enter')saveDwell();});
+$('plist').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-o]');if(!b)return;
+  var row=b.parentNode&&b.parentNode.parentNode;
+  while(row&&!(row.getAttribute&&row.getAttribute('data-key')))row=row.parentNode;
+  if(!row)return;
+  var key=row.getAttribute('data-key');
+  var want=b.getAttribute('data-o');
+  var o=(orientOf(key)===want)?'none':want;
+  var msg=o==='none'?'mark cleared':(want==='portrait'?'marked portrait':'marked landscape');
+  PF.busy(b,post('/api/demo/mark',{key:key,orient:o},msg));
+});
+$('reload').onclick=function(){loadPatterns(true)};
+$('clear').onclick=function(){
+  var n=D&&D.counts?((D.counts.portrait||0)+(D.counts.landscape||0)):0;
+  if(!n){say('no marks to clear','info');return}
+  if(typeof confirm==='function'&&!confirm('Clear all '+n+' orientation mark(s)?'))return;
+  PF.busy($('clear'),post('/api/demo/clear',{},'all marks cleared'));
+};
+
+function loadPatterns(manual){
+  return PF.get('/api/patterns',{timeout:15000}).then(function(d){
+    P=d;renderList();
+    if(manual)say('pattern list reloaded','ok');
+  },function(){say('pattern list failed to load','err')});
+}
+
+// ── boot ──────────────────────────────────────────────────────────────
+loadPatterns(false);
+// On the chrome's lane: chained, paused while the tab is hidden, and the
+// connection chip, not this page, says when the panel stops answering.
+PF.poll('/api/demo',5000,function(d){if(d&&d.mode!==undefined)fill(d)});
+</script>
+</body></html>

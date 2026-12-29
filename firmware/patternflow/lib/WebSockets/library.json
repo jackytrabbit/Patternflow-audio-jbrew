@@ -1,0 +1,14 @@
+{
+  "name": "WebSockets",
+  "version": "2.7.3",
+  "frameworks": "arduino",
+  "platforms": ["espressif32", "espressif8266"],
+  "build": {
+    "srcFilter": [
+      "+<WebSockets.cpp>",
+      "+<WebSocketsServer.cpp>",
+      "+<WebSocketsClient.cpp>",
+      "+<libsha1/libsha1.c>"
+    ]
+  }
+}
